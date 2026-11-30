@@ -145,9 +145,8 @@
     {v:'feast', l:'Feast of Southern Africa: Cape Town to Vic Falls'},
     {v:'feastsouth', l:'Feast of Southern Africa: Vic Falls to Cape Town'},
     {v:'edge21', l:'Edge of Africa: Cape Town to the Kruger Park (21 days)'},
-    {v:'edge14', l:'Edge of Africa: Cape Town to the Kruger Park (14 days)'},
-    {v:'sst', l:'Southern Sweep: Kruger Park to Cape Town'},
-    {v:'coc', l:'Best of the Western Cape: Cape Town loop (10 days)'},
+    {v:'edge14', l:'Edge of Africa: 14 days, Cape Town and the Kruger Park'},
+    {v:'coc', l:'Best of the Western Cape: 10 days from Cape Town'},
     {v:'bon', l:'Best of Namibia'},
     {v:'ddn', l:'Desert and Dunes of Namibia'},
     {v:'oneday', l:'1-Day Tour from Cape Town'},
@@ -169,14 +168,12 @@
       {v:'edge-21', l:'Edge 21 LWU - Cape Town to the Kruger Park', default:true}
     ],
     edge14: [
-      {v:'edge-14', l:'14 days - Cape Town to the Kruger Park', default:true}
-    ],
-    sst: [
-      {v:'sst-14', l:'Southern Sweep - Kruger Park to Cape Town', default:true}
+      // Runs both ways; ex Southern Sweep departures (Kruger to Cape Town) are edge-14 since 30 Nov 2026.
+      {v:'edge-14', l:'14 days - Cape Town and the Kruger Park', default:true}
     ],
     // Best of the Western Cape, was Cream of the Cape (Andrew 8 Oct, renamed 16 Oct 2026). tour_id wc-10 = Tours.Tour_Type "CoC 10".
     coc: [
-      {v:'wc-10', l:'10 days - Cape Town loop', default:true}
+      {v:'wc-10', l:'10 days - from Cape Town', default:true}
     ],
     bon: [
       {v:'bon-14', l:'18 days - from Windhoek', default:true}
@@ -187,7 +184,7 @@
     ]
   };
   // Categories that need departure dates, pricing, bike selection
-  var FULL_TOUR = {feast:true, feastsouth:true, edge21:true, edge14:true, sst:true, coc:true, bon:true, ddn:true};
+  var FULL_TOUR = {feast:true, feastsouth:true, edge21:true, edge14:true, coc:true, bon:true, ddn:true};
   // 1-Day tours use the separate 1-day flow (book-day.js, /api/day-pricing, /api/submit-day-booking).
   // No 1-day price lives in this file.
   // Passenger booking on their own (Andrew 10 Nov 2026): a pillion or support car

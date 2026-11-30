@@ -33,7 +33,7 @@ var TOUR_NAMES = {
   'edge-12':  'Edge of Africa: 12 days',
   'bon-14':   'Best of Namibia: 18 days',
   'ddn-12':   'Desert and Dunes of Namibia',
-  'sst-14':   'Southern Sweep: 14 days',
+  'sst-14':   'Edge of Africa: 14 days',
   'wc-10':    'Best of the Western Cape: 10 days',
   'day-1':    '1-Day Cape Town Ride',
 };

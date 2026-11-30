@@ -19,7 +19,7 @@ var TOUR_TYPE_TO_ID = {
   'DDN 12':   'ddn-12',  // Desert and Dunes of Namibia, 12 days from Windhoek (Andrew 26 Oct 2026)
   'GL':       'greatlakes-24',
   'GL 14':    'greatlakes-14',
-  'SST 14':   'sst-14',
+  'SST 14':   'edge-14',   // Southern Sweep retired 30 Nov 2026
   'CoC 10':   'wc-10',   // Best of the Western Cape (was Cream of the Cape, renamed 16 Oct 2026); pages use tour id wc-10
 };
 
@@ -36,7 +36,7 @@ var TOUR_NAMES = {
   'ddn-12':        'Desert and Dunes of Namibia',
   'greatlakes-24': 'Great Lakes & Rift Valley: 24 days',
   'greatlakes-14': 'Great Lakes & Rift Valley: 14 days',
-  'sst-14':        'Southern Sweep: 14 days',
+  'sst-14':        'Edge of Africa: 14 days',
   'wc-10':         'Best of the Western Cape: 10 days',
 };
 
