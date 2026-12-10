@@ -134,7 +134,7 @@
   var form = {
     firstName:'', lastName:'', email:'', phone:'', country:'',
     tourCategory:'', tourVariant:'', departureDate:'', customDescription:'',
-    participantType:'', track:'classic', roomType:'Single', roommateName:'', addPillion:'', bike:'',
+    participantType:'', track:'classic', roomType:'Single', roommateName:'', addPillion:'', passengerMode:'', bike:'',
     yearsRiding:'', bikeExperience:'', previousTours:'',
     onroad:'', offroad:'',
     licence:false,
@@ -605,6 +605,8 @@
       var dep = getSelDep();
       if (!isPassenger()) {
       h += radioGroupHtml('addPillion','Are you adding a pillion/passenger?',true,['Yes','No'],form.addPillion);
+      // Support vehicle passengers have their own Zoho field (Andrew, 10 Dec 2026); same price as a pillion.
+      if (form.addPillion === 'Yes') h += radioGroupHtml('passengerMode','How will they travel?',true,['As my pillion','In the support vehicle'],form.passengerMode);
 
       // Edge 21 track choice
       if (trackOffered(dep)) {
@@ -667,7 +669,7 @@
         if (p.offerLabel) h += '<div class="price-row"><span>' + escHtml(p.offerLabel) + ' (rider and pillion price)</span><span class="price-val green">Applied</span></div>';
         if (p.track > 0) h += '<div class="price-row"><span>Adventure Track (bike upgrade charged separately)</span><span class="price-val">+ ' + fmt(p.track) + '</span></div>';
         if (p.upgrade > 0) h += '<div class="price-row"><span>Motorcycle upgrade</span><span class="price-val">+ ' + fmt(p.upgrade) + '</span></div>';
-        if (p.pillion > 0) h += '<div class="price-row"><span>Pillion/passenger</span><span class="price-val">+ ' + fmt(p.pillion) + '</span></div>';
+        if (p.pillion > 0) h += '<div class="price-row"><span>' + (form.passengerMode === 'In the support vehicle' ? 'Support vehicle passenger' : 'Pillion') + '</span><span class="price-val">+ ' + fmt(p.pillion) + '</span></div>';
         if (p.shared !== 0) h += '<div class="price-row"><span>Shared room discount</span><span class="price-val green">' + fmt(p.shared) + '</span></div>';
         h += '<div class="price-row price-total"><span style="font-weight:600;color:#e0e0e0">Total</span><span class="price-val" style="color:#D97B2B;font-weight:700;font-size:18px">' + fmt(p.total) + '</span></div>';
         var localEst = fmtLocal(p.total);
@@ -755,7 +757,7 @@
     if (isFull && form.roomType !== 'Single') {
       h += '<div class="sum-row"><span class="sum-lbl">Room</span><span>' + escHtml(form.roomType) + ' with ' + escHtml(form.roommateName) + '</span></div>';
     }
-    if (isFull && form.addPillion === 'Yes') h += '<div class="sum-row"><span class="sum-lbl">Pillion</span><span>Yes</span></div>';
+    if (isFull && form.addPillion === 'Yes') h += '<div class="sum-row"><span class="sum-lbl">' + (form.passengerMode === 'In the support vehicle' ? 'Support vehicle passenger' : 'Pillion') + '</span><span>Yes</span></div>';
     if (isFull && dep) {
       var p = getPricing();
       h += '<div class="sum-row" style="border-top:1px solid #252525;padding-top:10px;margin-top:6px"><span style="color:#999;font-weight:600">Total</span><span style="color:#D97B2B;font-weight:700">' + fmt(p.total) + '</span></div>';
@@ -793,6 +795,7 @@
         if (!form.participantType) e.push('participantType');
         if (!isPassenger()) {
           if (!form.addPillion) e.push('addPillion');
+          if (form.addPillion === 'Yes' && !form.passengerMode) e.push('passengerMode');
           if (!form.bike) e.push('bike');
         }
         if (form.roomType !== 'Single' && !form.roommateName.trim()) e.push('roommateName');
@@ -830,6 +833,7 @@
               form.departureDate = '';
               form.bike = '';
               form.addPillion = '';
+              form.passengerMode = '';
               form.customDescription = '';
               // Auto-select default variant
               if (TOUR_VARIANTS[form.tourCategory]) {
@@ -866,7 +870,8 @@
           form.track = (val.indexOf('Adventure') === 0) ? 'adventure' : 'classic';
         } else {
           form[name] = val;
-          if (name === 'participantType' && isPassenger()) { form.bike = ''; form.addPillion = ''; form.track = 'classic'; }
+          if (name === 'participantType' && isPassenger()) { form.bike = ''; form.addPillion = ''; form.passengerMode = ''; form.track = 'classic'; }
+          if (name === 'addPillion' && val !== 'Yes') form.passengerMode = '';
         }
         render();
       });
@@ -948,7 +953,7 @@
       customDescription: form.customDescription,
       roomType: form.roomType,
       participantType: form.participantType,
-      sharedRoomName: form.roommateName, addPillion: form.addPillion, bike: form.bike,
+      sharedRoomName: form.roommateName, addPillion: form.addPillion, passengerMode: (form.addPillion === 'Yes' && form.passengerMode === 'In the support vehicle') ? 'support' : (form.addPillion === 'Yes' ? 'pillion' : ''), bike: form.bike,
       track: (p.track > 0) ? 'adventure' : 'classic', trackPrice: p.track, offerLabel: p.offerLabel, basePrice: p.base, upgradeAmount: p.upgrade, pillionAmount: p.pillion, sharedRoomDiscount: p.shared,
       yearsRiding: form.yearsRiding, bikeExperience: form.bikeExperience,
       previousTours: form.previousTours, onroad: form.onroad, offroad: form.offroad,

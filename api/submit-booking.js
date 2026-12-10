@@ -143,6 +143,9 @@ module.exports = async function handler(req, res) {
     var isUpgradeBMW = bikeKey === "bmw1250gs" || bikeKey === "bmw1300gs";
     var hasRoommate = body.sharedRoomName && body.sharedRoomName.trim() !== "";
     var hasPillion = body.addPillion === "Yes";
+    // Second person in the support vehicle, not on the bike (Andrew, 10 Dec 2026):
+    // same price as a pillion, written to Support_Car_Passenger instead of Pillion1.
+    var isSupportCar = hasPillion && body.passengerMode === "support";
 
     var overflow = [];
 
@@ -190,7 +193,7 @@ module.exports = async function handler(req, res) {
       Room_Preference_2: body.roomType || "Single",
 
       // Pillion
-      Pillion: hasPillion ? "Yes" : "No",
+      Pillion: isSupportCar ? "Support vehicle" : (hasPillion ? "Yes" : "No"),
 
       // Motorcycle
       CRF1100_Upgrade: isUpgradeCRF ? "Yes" : "No",
@@ -200,7 +203,7 @@ module.exports = async function handler(req, res) {
       Tour_Price: (parseFloat(body.basePrice) || 0) + (hasTrack ? trackPrice : 0),
       Shared_Room_Discount: Math.abs(parseFloat(body.sharedRoomDiscount) || 0),
       Bike_Upgrade_Notes: isUpgradeCRF ? "CRF1100" : (isUpgradeBMW ? (bikeKey === "bmw1300gs" ? "BMW R1300GS" : "BMW 1250GS") : ""),
-      Pillion1: parseFloat(body.pillionAmount) || 0,
+      Pillion1: isSupportCar ? 0 : (parseFloat(body.pillionAmount) || 0),
 
       // Riding experience
       How_many_years_riding: body.yearsRiding || "",
@@ -241,7 +244,8 @@ module.exports = async function handler(req, res) {
 
     // Set pillion amount
     if (hasPillion && body.pillionAmount) {
-      record.Pillion1 = parseFloat(body.pillionAmount) || 0;
+      if (isSupportCar) record.Support_Car_Passenger = parseFloat(body.pillionAmount) || 0;
+      else record.Pillion1 = parseFloat(body.pillionAmount) || 0;
     }
 
     // Set motorcycle upgrade amounts
