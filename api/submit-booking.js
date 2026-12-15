@@ -3,6 +3,7 @@ var getZohoToken = zoho.getZohoToken;
 var zohoSearch = zoho.zohoSearch;
 var ZOHO_API = zoho.ZOHO_API;
 var corsHeaders = zoho.corsHeaders;
+var privateGroup = require("./_private-group");
 
 // Convert DD/MM/YYYY or D/M/YYYY to YYYY-MM-DD for Zoho
 function toZohoDate(s) {
@@ -97,6 +98,29 @@ module.exports = async function handler(req, res) {
 
     var token = await getZohoToken();
 
+    // Private group link (/book?group=<Tour id>): tour, dates and prices are taken
+    // from the Tour record here, never from the browser.
+    var group = null;
+    if (body.privateGroupId) {
+      group = await privateGroup.loadGroup(token, body.privateGroupId);
+      if (!group) {
+        return res.status(400).json({ error: "This booking link is no longer available. Please email ride@ridedownsouth.com" });
+      }
+      body.tour = group.name;
+      body.tourVariant = "";
+      body.departureDate = group.departure_date;
+      body.tourEndDate = group.end_date;
+      body.basePrice = group.base_price;
+      body.upgradeAmount = body.bike === "crf1100" ? group.upgrade_crf1100 : (body.bike === "bmw1250gs" ? group.upgrade_bmw1250gs : 0);
+      body.roomType = "Shared Twin";
+      body.participantType = "Rider";
+      body.sharedRoomDiscount = 0;
+      body.addPillion = "No";
+      body.pillionAmount = 0;
+      body.trackPrice = 0;
+      body.offerLabel = "";
+    }
+
     // ── 1. Search Tours module for matching tour record ──
     // Map tour variant to Zoho Tour_Type
     var VARIANT_TYPE_MAP = {
@@ -116,9 +140,9 @@ module.exports = async function handler(req, res) {
       "bon-13": "BoN"  // legacy: pre-rename form submissions
     };
     var tourType = VARIANT_TYPE_MAP[body.tourVariant] || TOUR_TYPE_MAP[body.tour] || "";
-    var tourRecordId = null;
+    var tourRecordId = group ? group.id : null;
 
-    if (tourType && body.departureDate) {
+    if (!group && tourType && body.departureDate) {
       var depDate = toZohoDate(body.departureDate);
       try {
         var tourSearchResp = await zohoSearch(
@@ -165,7 +189,7 @@ module.exports = async function handler(req, res) {
     // Add tour short code and date to make it unique
     var shortTour = tourType || body.tour.substring(0, 10);
     var zohoDate = toZohoDate(body.departureDate) || "";
-    var shortDate = zohoDate ? (zohoDate.substring(5, 7) + "/" + zohoDate.substring(2, 4)) : "enquiry";
+    var shortDate = zohoDate ? (zohoDate.substring(5, 7) + "/" + zohoDate.substring(2, 4)) : (group ? "dates TBC" : "enquiry");
     var ts = Date.now().toString(36);
     bookingName = bookingName + " - " + shortTour + " " + shortDate + " " + ts;
     if (testMode) bookingName = "TEST " + bookingName;
@@ -183,7 +207,7 @@ module.exports = async function handler(req, res) {
       Tour_Name: body.tour || "",
       // Free-text intent from 1-Day / "other tours" / Custom rows (empty for full tours)
       Booking_Notes: capText(overflow, "What they asked for", notesText),
-      Departure_Dates: body.departureDate || "",
+      Departure_Dates: body.departureDate || (group ? group.dates : ""),
       Tour_start_date: toZohoDate(body.departureDate),
       Tour_end_date: toZohoDate(body.tourEndDate),
 
