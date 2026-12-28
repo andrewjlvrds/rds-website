@@ -3,12 +3,14 @@ var assert = require('assert'), fs = require('fs'), path = require('path'), vm =
 var root = path.join(__dirname, '..');
 var zohoPath = require.resolve(path.join(root, 'api/_zoho.js'));
 var types = [
-  { Tour_Code: 'Edge 21', Status: 'Active', Price_Rider_27: 190000, Price_Pillion_27: 96000, Upgrade_CRF1100_27: 15000, Upgrade_BMW_R1250GS_27: 21000, Upgrade_BMW_R1300GS: 26000, Shared_Room_Discount_27: 15000, Price_Adventure_Track_27: 20000 },
+  { Tour_Code: 'Edge 21', Status: 'Active', Price_Rider_27: 205000, Price_Pillion_27: 96000, Upgrade_CRF1100_27: 15000, Upgrade_BMW_R1250GS_27: 21000, Upgrade_BMW_R1300GS: 26000, Shared_Room_Discount_27: 15000, Price_Adventure_Track_27: 20000,
+    Price_Rider_28: 225000, Price_Pillion_28: 96000, Upgrade_CRF1100_28: 18000, Upgrade_BMW_R1250GS_28: 24000, Upgrade_BMW_R1300GS1: 27000, Shared_Room_Discount_28: 15000 },
   { Tour_Code: 'FoSA 21', Status: 'Active', Price_Rider_27: 150000, Price_Pillion_27: 80000, Upgrade_CRF1100_27: 18000, Upgrade_BMW_R1250GS_27: 21000, Shared_Room_Discount_27: 12000 }
 ];
 var tours = [
   { id: '1', Name: 'a', Status: 'Available', Tour_Type: 'Edge 21', Departure_Date: '2027-01-14', End_Date: '2027-02-03', Max_Guests: 12, Riders: 0 },
   { id: '2', Name: 'b', Status: 'Available', Tour_Type: 'Edge 21', Departure_Date: '2028-10-05', End_Date: '2028-10-25', Max_Guests: 12, Riders: 0 },
+  { id: '4', Name: 'd', Status: 'Confirmed', Tour_Type: 'Edge 21', Departure_Date: '2027-10-24', End_Date: '2027-11-13', Max_Guests: 8, Riders: 0 },
   { id: '3', Name: 'c', Status: 'Available', Tour_Type: 'FoSA 21', Departure_Date: '2027-03-01', End_Date: '2027-03-21', Max_Guests: 12, Riders: 0 }
 ];
 require.cache[zohoPath] = { id: zohoPath, filename: zohoPath, loaded: true, exports: {
@@ -49,7 +51,9 @@ getDeps().then(function (d) {
   assert.strictEqual(jan.offer_label, ''); assert.strictEqual(jan.offer_percent, 0);
   assert.strictEqual(jan.bike_upgrade_crf1100, '15000'); assert.strictEqual(jan.bike_upgrade_bmw1300gs, '26000');
   assert.strictEqual(jan.adventure_track_price, '20000');
-  assert.strictEqual(oct.base_price, '205000'); assert.strictEqual(oct.pillion, '96000'); assert.strictEqual(oct.offer_label, '');
+  assert.strictEqual(oct.base_price, '225000'); assert.strictEqual(oct.bike_upgrade_bmw1300gs, '27000'); assert.strictEqual(oct.price_source, 'tour_types_2028'); assert.strictEqual(oct.pillion, '96000'); assert.strictEqual(oct.offer_label, '');
+  var oct27 = d.departures.filter(function (x) { return x.departure_date === '24/10/2027'; })[0];
+  assert.strictEqual(oct27.base_price, '205000'); assert.strictEqual(oct27.price_source, 'tour_types_2027'); assert.strictEqual(jan.price_source, 'departure_hold');
   assert.strictEqual(feast.base_price, '150000'); assert.strictEqual(feast.pillion, '80000'); assert.strictEqual(feast.offer_label, '');
   assert.strictEqual(feast.bike_upgrade_bmw1300gs, '0');
   function f(o) { var b = { tourVariant: 'edge-21', participantType: 'Rider', track: 'classic', roomType: 'Single', addPillion: 'No', bike: 'crf1000' }; for (var k in o) b[k] = o[k]; return b; }
