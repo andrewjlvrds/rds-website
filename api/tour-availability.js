@@ -54,28 +54,20 @@ var WAITLIST_TOUR_IDS = [
 
 var FETCH_FIELDS = 'Name,Status,Tour_Type,Departure_Date,End_Date,Max_Guests,Riders,Price_Rider,Price_Pillion,Upgrade_CRF1100,Upgrade_BMW,Shared_Room_Discount';
 
-// EDGE 21 PRICE STEP (Andrew, 16 Oct 2026): Edge of Africa 21 departures from
-// 1 Oct 2027 onward are priced R205,000, shared room -R15,000, BMW R1250GS
-// +R24,000, BMW R1300GS +R27,000, Honda CRF1100 +R18,000. Earlier departures
-// (Edge Jan 27) keep the Tour_Types 2027 figures (R190,000). Tour_Types prices
-// per year only, so this is a per-departure override applied on top of it.
-// Pillion left at the existing R96,000 (no new figure supplied).
-// Shared discount is negative here: the booking form ADDS this field to the total.
+// DEPARTURE PRICE HOLDS (Andrew, 28 Dec 2026): Edge of Africa 21 days goes to
+// R205,000 for 2027 and R225,000 for 2028, both held in Zoho Tour_Types. The
+// 14 Jan 2027 departure stays at R190,000. Tour_Types prices per year only, so
+// this one departure is held here. Delete the entry once that tour has left.
+// This replaces the old hard-coded 2028 set (EDGE21_STEP), which overrode Zoho.
+var DEPARTURE_PRICES = {
+  'edge-21|2027-01-14': { base_price: '190000' },
+};
+
 // LAST-MINUTE OFFER (Andrew, 12 Nov 2026): Edge of Africa 21 departure 14 Jan 2027
 // is 20% off the rider price and the pillion price only. Computed from the
 // Tour_Types 2027 figures, never typed. Upgrades and extras stay full price.
 // Removed 23 Nov 2026 (Andrew): Edge 21 14 Jan 2027 back to full price on the form.
 var DEPARTURE_OFFERS = {
-};
-
-var EDGE21_STEP_FROM = '2028-01-01';
-var EDGE21_STEP = {
-  base_price:             '205000',
-  pillion:                '96000',
-  shared_room_discount:   '-15000',
-  bike_upgrade_crf1100:   '18000',
-  bike_upgrade_bmw1250gs: '24000',
-  bike_upgrade_bmw1300gs: '27000',
 };
 
 // SEATS TAKEN (Andrew, 3 Oct 2026). A seat is taken by a Booking on the tour
@@ -294,11 +286,9 @@ module.exports = async function handler(req, res) {
 
       var depYear = String(t.Departure_Date).slice(0, 4);
       var tp = (typePrices[tourId] || {})[depYear] || null;
-      var step = (tourId === 'edge-21' && t.Departure_Date >= EDGE21_STEP_FROM) ? EDGE21_STEP : null;
-      // Adventure Track price always comes from Tour_Types for the departure year,
-      // even where the Edge 21 step overrides the other figures (Edge 21 only).
       var trackPrice = (tourId === 'edge-21' && tp) ? (tp.adventure_track_price || '0') : null;
-      if (step) tp = step;
+      var hold = DEPARTURE_PRICES[tourId + '|' + t.Departure_Date] || null;
+      if (hold && tp) tp = Object.assign({}, tp, hold);
       var offer = DEPARTURE_OFFERS[tourId + '|' + t.Departure_Date] || null;
       var basePrice = tp ? tp.base_price : String(n(t.Price_Rider));
       var pillionPrice = tp ? tp.pillion : String(n(t.Price_Pillion));
@@ -325,7 +315,7 @@ module.exports = async function handler(req, res) {
         adventure_track_price:  trackPrice,
         offer_label:            offer ? offer.label : '',
         offer_percent:          offer ? offer.percent : 0,
-        price_source:           step ? 'edge21_step_from_2028-01' : (tp ? 'tour_types_' + depYear : 'tours_record'),
+        price_source:           (hold && tp) ? 'departure_hold' : (tp ? 'tour_types_' + depYear : 'tours_record'),
       });
     }
 
