@@ -43,7 +43,7 @@ var FETCH_FIELDS = 'Tour_Code,Name,Status,Price_Rider_27,Price_Pillion_27,Upgrad
 var cache = {
   data: null,
   timestamp: 0,
-  TTL: 60 * 60 * 1000
+  TTL: 15 * 60 * 1000
 };
 
 function num(v) { return parseFloat(v || 0); }
