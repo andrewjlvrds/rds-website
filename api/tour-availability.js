@@ -60,7 +60,7 @@ var FETCH_FIELDS = 'Name,Status,Tour_Type,Departure_Date,End_Date,Max_Guests,Rid
 // this one departure is held here. Delete the entry once that tour has left.
 // This replaces the old hard-coded 2028 set (EDGE21_STEP), which overrode Zoho.
 var DEPARTURE_PRICES = {
-  'edge-21|2027-01-14': { base_price: '190000' },
+  'edge-21|2027-01-14': { base_price: '190000', pillion: '96000' },
 };
 
 // LAST-MINUTE OFFER (Andrew, 12 Nov 2026): Edge of Africa 21 departure 14 Jan 2027
