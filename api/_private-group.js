@@ -11,7 +11,8 @@
 // dates that may still move.
 var zoho = require('./_zoho');
 
-var OPEN = { 'Provisional': 1, 'Confirmed': 1, 'Available': 1 };
+// Reserved is closed to new riders but open to the group it is reserved for (Andrew, 30 Dec 2026).
+var OPEN = { 'Provisional': 1, 'Confirmed': 1, 'Reserved': 1, 'Available': 1 };
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var PLACES = ['Namibia', 'Botswana', 'South Africa', 'Zimbabwe', 'Zambia', 'Lesotho'];
 
